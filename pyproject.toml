@@ -1,0 +1,13 @@
+[build-system]
+requires = []
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "diving-charter-rank"
+version = "0.1.0"
+description = "Liveaboard diving charter fine ranking, reef diversity MMR reranking, and tide-window urgency scheduling."
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+diving-charter-rank = "diving_charter_rank.cli:main"

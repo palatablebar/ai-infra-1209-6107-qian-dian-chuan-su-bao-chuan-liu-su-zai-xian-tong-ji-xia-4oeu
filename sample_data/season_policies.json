@@ -1,0 +1,33 @@
+{
+  "policy_name": "winter-northeast-monsoon-v2",
+  "version_notes": "Tighten drift quota and close komodo-north during seasonal swell advisory.",
+  "temperature": 1.6,
+  "ood_energy_threshold": 5.8,
+  "mmr_lambda": 0.62,
+  "max_consecutive_reef": 1,
+  "max_consecutive_operator": 1,
+  "reef_quota_weights": {
+    "coral_wall": 0.28,
+    "wreck": 0.30,
+    "drift": 0.22,
+    "macro": 0.20
+  },
+  "urgency_horizon_hours": 48.0,
+  "urgency_max_boost": 0.28,
+  "confirmed_sail_boost": 0.15,
+  "slack_tide_bonus": 0.18,
+  "closed_zones": [
+    {
+      "zone_id": "tubbataha-atoll",
+      "start_iso": "2026-06-16T00:00:00Z",
+      "end_iso": "2027-03-14T00:00:00Z",
+      "reason": "Off-season navigation and reef recovery window"
+    },
+    {
+      "zone_id": "komodo-north",
+      "start_iso": "2026-11-20T00:00:00Z",
+      "end_iso": "2026-11-25T00:00:00Z",
+      "reason": "Temporary monsoon swell safety closure"
+    }
+  ]
+}

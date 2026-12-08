@@ -1,0 +1,23 @@
+services:
+  diving-charter-rank:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "18807:8000"
+    environment:
+      PYTHONPATH: /app/src
+      CHARTER_DB_PATH: /app/data/charter_rank.sqlite3
+      CHARTER_RECEIPT_DIR: /app/data/receipts
+      CHARTER_POLICY_PATH: /app/configs/charter_ranking_policy.json
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python3",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=3)"
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 3

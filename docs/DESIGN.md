@@ -1,0 +1,50 @@
+# 系统架构与模块设计
+
+## 1. 设计目标与依赖拓扑
+
+`diving_charter_rank` 采用严格有向无环依赖（DAG）拆分 7 个独立业务子包，跨子包调用仅通过各子包的 `__init__.py`、`contracts.py` 或 `service.py` 暴露的公开类型与门面完成，禁止直接引用其他子包的内部算法实现文件。
+
+```text
+season_policy_store (SQLite WAL 策略版本源 + policy_hash 失效广播)
+       │
+       ├──► dive_fine_scorer ◄── diver_pref_parser & charter_feature_norm
+       │          │
+       │          ▼
+       ├──► reef_diversity_mmr (最大余额配额守恒 + 滑动窗口 MMR)
+       │          │
+       │          ▼
+       ├──► tide_urgency_guard (封海半开区间拦截 + 余位成行 + 潮汐加权)
+       │          │
+       │          ▼
+       └──► voyage_rank_receipt (终排凭证组装、结果缓存与原子 JSON 落盘)
+```
+
+共享持久化基础设施 `core/charter_wal_db.py` 负责 SQLite WAL 建表、`BEGIN IMMEDIATE` 事务封装、只读目录自动回退至临时目录以及原子文件写入工具，不承载具体排序业务逻辑。
+
+## 2. 关键算法与工程边界
+
+### 2.1 声明顺序无关的规则优先级仲裁（`diver_pref_parser`）
+
+潜水员请求可能同时携带来自安全法规、俱乐部包船合同、个人显式偏好与默认模板的冲突规则。仲裁器不依赖规则输入顺序，而是按 `(-priority, rule_id)` 规范排序执行收敛，并施加证照最大深度硬上限（`OW <= 18m`、`AOW <= 30m`、`NITROX <= 32m`、`TECH <= 55m`）。每条被覆盖规则均写入 `ConflictDecision` 记录。
+
+### 2.2 Welford 单趟稳健统计（`charter_feature_norm`）
+
+对候选船宿的船龄、氮氧配气比、能见度、单潜均价、潜导配比与舱位占比执行 Welford 增量均值与二阶中心矩（`M2`）累计，避免朴素平方均值差在高基线微方差列（例如 `100000 + eps`）上出现浮点数抵消甚至负方差。全常数列方差低于 `1e-12` 时直接输出 `0.0` 并在结果中标记 `zero_variance_fields`，杜绝除零异常；缺失、非有限值由有效样本均值兜底并记录 `imputed_fields`。
+
+### 2.3 平移 Softmax、温度校准、OOD 拒识与批不变性（`dive_fine_scorer`）
+
+- 数值稳定性：所有 LogSumExp 与 Softmax 均先除以温度再减去最大值平移，确保 `±500` 极端 logits 不溢出也不退化为 `NaN`。
+- 概率校准与自由能拒识：结合温度缩放校准命中概率，提供 ECE（Expected Calibration Error）评估与最优温度搜索；通过候选特征与类别 logits 联合计算自由能，超过阈值时以 `OOD_ENERGY_REJECTED` 拦截异常船宿。
+- 批不变性：单请求与混合长度填充批次共享同一确定性计算核，严格屏蔽 `is_padding` 占位项并禁止跨请求批量统计耦合，使用 `math.fsum` 按固定特征键序求和，保证单条与批处理分值完全一致。
+
+### 2.4 最大余额法配额守恒与滑动窗口 MMR（`reef_diversity_mmr`）
+
+展示坑位 `top_k` 先按策略中的潜域权重通过最大余额法（Hamilton Method）分配整数配额，严格保持 `sum(quotas) == top_k` 且小数余数相等时按确定性键序决胜。MMR 选排阶段结合相关性得分与已选窗口相似度惩罚，强制检查潜域与船东最大连续出现次数，若某潜域合规候选不足则记录配额溢出补位原因码。
+
+### 2.5 潮汐窗口加权与封海硬拦截（`tide_urgency_guard`）
+
+封海规则按半开时间区间 `[start_iso, end_iso)` 判断，命中即硬拦截（`SEASON_CLOSURE_BLOCKED`）；已过发船时刻拦截（`DEPARTURE_EXPIRED`）；余位不足拦截（`SOLD_OUT_BLOCKED`）。对可航候选综合平潮窗口重合度、余位成行确定性与临期余位稀缺度计算时效倍率。
+
+### 2.6 乐观锁版本控制与跨模块缓存失效（`season_policy_store` + `voyage_rank_receipt`）
+
+`season_policy_store` 在 SQLite WAL 模式下使用 `BEGIN IMMEDIATE` 校验 `expected_version == active_version`，版本号过期立即回滚并抛出 `OptimisticLockError`。发布或回滚成功后生成新 `policy_hash` 并广播失效事件至 `dive_fine_scorer`、`reef_diversity_mmr` 与 `tide_urgency_guard` 三个下游模块，同时 `voyage_rank_receipt` 的终排凭证缓存也以 `policy_hash` 为键自动隔离，并通过临时文件加 `os.replace` 原子落盘 JSON 凭证。
