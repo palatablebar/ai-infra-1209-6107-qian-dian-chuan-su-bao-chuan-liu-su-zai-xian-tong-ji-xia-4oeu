@@ -1,0 +1,717 @@
+{
+  "bundle_name": "buoy_fault_isolation_reef_iso",
+  "generated_at": "2026-11-20T06:00:00Z",
+  "speed_unit": "knots",
+  "observations": [
+    {
+      "observation_id": "P-A-000",
+      "probe_id": "PROBE-ISO-A",
+      "site_id": "site-iso-a",
+      "reef_zone": "reef-iso",
+      "timestamp": "2026-11-20T00:00:00Z",
+      "current_speed_knots": null,
+      "confidence": 0.0,
+      "quality": "fault",
+      "status": "fault"
+    },
+    {
+      "observation_id": "P-A-001",
+      "probe_id": "PROBE-ISO-A",
+      "site_id": "site-iso-a",
+      "reef_zone": "reef-iso",
+      "timestamp": "2026-11-20T00:10:00Z",
+      "current_speed_knots": null,
+      "confidence": 0.0,
+      "quality": "fault",
+      "status": "fault"
+    },
+    {
+      "observation_id": "P-A-002",
+      "probe_id": "PROBE-ISO-A",
+      "site_id": "site-iso-a",
+      "reef_zone": "reef-iso",
+      "timestamp": "2026-11-20T00:20:00Z",
+      "current_speed_knots": null,
+      "confidence": 0.0,
+      "quality": "fault",
+      "status": "fault"
+    },
+    {
+      "observation_id": "P-A-003",
+      "probe_id": "PROBE-ISO-A",
+      "site_id": "site-iso-a",
+      "reef_zone": "reef-iso",
+      "timestamp": "2026-11-20T00:30:00Z",
+      "current_speed_knots": null,
+      "confidence": 0.0,
+      "quality": "fault",
+      "status": "fault"
+    },
+    {
+      "observation_id": "P-A-004",
+      "probe_id": "PROBE-ISO-A",
+      "site_id": "site-iso-a",
+      "reef_zone": "reef-iso",
+      "timestamp": "2026-11-20T00:40:00Z",
+      "current_speed_knots": null,
+      "confidence": 0.0,
+      "quality": "fault",
+      "status": "fault"
+    },
+    {
+      "observation_id": "P-A-005",
+      "probe_id": "PROBE-ISO-A",
+      "site_id": "site-iso-a",
+      "reef_zone": "reef-iso",
+      "timestamp": "2026-11-20T00:50:00Z",
+      "current_speed_knots": null,
+      "confidence": 0.0,
+      "quality": "fault",
+      "status": "fault"
+    },
+    {
+      "observation_id": "P-A-BAD-0",
+      "probe_id": "PROBE-ISO-A",
+      "site_id": "site-iso-a",
+      "reef_zone": "reef-iso",
+      "timestamp": "2026-11-20T01:00:00Z",
+      "current_speed_knots": NaN,
+      "confidence": 0.0,
+      "quality": "broken",
+      "status": "broken"
+    },
+    {
+      "observation_id": "P-A-BAD-1",
+      "probe_id": "PROBE-ISO-A",
+      "site_id": "site-iso-a",
+      "reef_zone": "reef-iso",
+      "timestamp": "2026-11-20T01:10:00Z",
+      "current_speed_knots": "sensor_error",
+      "confidence": 0.0,
+      "quality": "broken",
+      "status": "broken"
+    },
+    {
+      "observation_id": "P-A-BAD-2",
+      "probe_id": "PROBE-ISO-A",
+      "site_id": "site-iso-a",
+      "reef_zone": "reef-iso",
+      "timestamp": "2026-11-20T01:20:00Z",
+      "current_speed_knots": -999.0,
+      "confidence": 0.0,
+      "quality": "broken",
+      "status": "broken"
+    },
+    {
+      "observation_id": "P-A-BAD-3",
+      "probe_id": "PROBE-ISO-A",
+      "site_id": "site-iso-a",
+      "reef_zone": "reef-iso",
+      "timestamp": "2026-11-20T01:30:00Z",
+      "current_speed_knots": null,
+      "confidence": 0.0,
+      "quality": "broken",
+      "status": "broken"
+    },
+    {
+      "observation_id": "PROBE-ISO-B-0000",
+      "probe_id": "PROBE-ISO-B",
+      "site_id": "site-iso-b",
+      "reef_zone": "reef-iso",
+      "timestamp": "2026-11-20T00:00:00Z",
+      "current_speed_knots": 0.7,
+      "confidence": 0.96,
+      "quality": "good"
+    },
+    {
+      "observation_id": "PROBE-ISO-B-0001",
+      "probe_id": "PROBE-ISO-B",
+      "site_id": "site-iso-b",
+      "reef_zone": "reef-iso",
+      "timestamp": "2026-11-20T00:10:00Z",
+      "current_speed_knots": 0.71,
+      "confidence": 0.96,
+      "quality": "good"
+    },
+    {
+      "observation_id": "PROBE-ISO-B-0002",
+      "probe_id": "PROBE-ISO-B",
+      "site_id": "site-iso-b",
+      "reef_zone": "reef-iso",
+      "timestamp": "2026-11-20T00:20:00Z",
+      "current_speed_knots": 0.72,
+      "confidence": 0.96,
+      "quality": "good"
+    },
+    {
+      "observation_id": "PROBE-ISO-B-0003",
+      "probe_id": "PROBE-ISO-B",
+      "site_id": "site-iso-b",
+      "reef_zone": "reef-iso",
+      "timestamp": "2026-11-20T00:30:00Z",
+      "current_speed_knots": 0.7,
+      "confidence": 0.96,
+      "quality": "good"
+    },
+    {
+      "observation_id": "PROBE-ISO-B-0004",
+      "probe_id": "PROBE-ISO-B",
+      "site_id": "site-iso-b",
+      "reef_zone": "reef-iso",
+      "timestamp": "2026-11-20T00:40:00Z",
+      "current_speed_knots": 0.71,
+      "confidence": 0.96,
+      "quality": "good"
+    },
+    {
+      "observation_id": "PROBE-ISO-B-0005",
+      "probe_id": "PROBE-ISO-B",
+      "site_id": "site-iso-b",
+      "reef_zone": "reef-iso",
+      "timestamp": "2026-11-20T00:50:00Z",
+      "current_speed_knots": 0.72,
+      "confidence": 0.96,
+      "quality": "good"
+    },
+    {
+      "observation_id": "PROBE-ISO-B-0006",
+      "probe_id": "PROBE-ISO-B",
+      "site_id": "site-iso-b",
+      "reef_zone": "reef-iso",
+      "timestamp": "2026-11-20T01:00:00Z",
+      "current_speed_knots": 0.7,
+      "confidence": 0.96,
+      "quality": "good"
+    },
+    {
+      "observation_id": "PROBE-ISO-B-0007",
+      "probe_id": "PROBE-ISO-B",
+      "site_id": "site-iso-b",
+      "reef_zone": "reef-iso",
+      "timestamp": "2026-11-20T01:10:00Z",
+      "current_speed_knots": 0.71,
+      "confidence": 0.96,
+      "quality": "good"
+    },
+    {
+      "observation_id": "PROBE-ISO-B-0008",
+      "probe_id": "PROBE-ISO-B",
+      "site_id": "site-iso-b",
+      "reef_zone": "reef-iso",
+      "timestamp": "2026-11-20T01:20:00Z",
+      "current_speed_knots": 0.72,
+      "confidence": 0.96,
+      "quality": "good"
+    },
+    {
+      "observation_id": "PROBE-ISO-B-0009",
+      "probe_id": "PROBE-ISO-B",
+      "site_id": "site-iso-b",
+      "reef_zone": "reef-iso",
+      "timestamp": "2026-11-20T01:30:00Z",
+      "current_speed_knots": 0.7,
+      "confidence": 0.96,
+      "quality": "good"
+    },
+    {
+      "observation_id": "PROBE-ISO-B-0010",
+      "probe_id": "PROBE-ISO-B",
+      "site_id": "site-iso-b",
+      "reef_zone": "reef-iso",
+      "timestamp": "2026-11-20T01:40:00Z",
+      "current_speed_knots": 0.71,
+      "confidence": 0.96,
+      "quality": "good"
+    },
+    {
+      "observation_id": "PROBE-ISO-B-0011",
+      "probe_id": "PROBE-ISO-B",
+      "site_id": "site-iso-b",
+      "reef_zone": "reef-iso",
+      "timestamp": "2026-11-20T01:50:00Z",
+      "current_speed_knots": 0.72,
+      "confidence": 0.96,
+      "quality": "good"
+    },
+    {
+      "observation_id": "PROBE-ISO-B-0012",
+      "probe_id": "PROBE-ISO-B",
+      "site_id": "site-iso-b",
+      "reef_zone": "reef-iso",
+      "timestamp": "2026-11-20T02:00:00Z",
+      "current_speed_knots": 0.7,
+      "confidence": 0.96,
+      "quality": "good"
+    },
+    {
+      "observation_id": "PROBE-ISO-B-0013",
+      "probe_id": "PROBE-ISO-B",
+      "site_id": "site-iso-b",
+      "reef_zone": "reef-iso",
+      "timestamp": "2026-11-20T02:10:00Z",
+      "current_speed_knots": 0.71,
+      "confidence": 0.96,
+      "quality": "good"
+    },
+    {
+      "observation_id": "PROBE-ISO-B-0014",
+      "probe_id": "PROBE-ISO-B",
+      "site_id": "site-iso-b",
+      "reef_zone": "reef-iso",
+      "timestamp": "2026-11-20T02:20:00Z",
+      "current_speed_knots": 0.72,
+      "confidence": 0.96,
+      "quality": "good"
+    },
+    {
+      "observation_id": "PROBE-ISO-B-0015",
+      "probe_id": "PROBE-ISO-B",
+      "site_id": "site-iso-b",
+      "reef_zone": "reef-iso",
+      "timestamp": "2026-11-20T02:30:00Z",
+      "current_speed_knots": 0.7,
+      "confidence": 0.96,
+      "quality": "good"
+    },
+    {
+      "observation_id": "PROBE-ISO-B-0016",
+      "probe_id": "PROBE-ISO-B",
+      "site_id": "site-iso-b",
+      "reef_zone": "reef-iso",
+      "timestamp": "2026-11-20T02:40:00Z",
+      "current_speed_knots": 0.71,
+      "confidence": 0.96,
+      "quality": "good"
+    },
+    {
+      "observation_id": "PROBE-ISO-B-0017",
+      "probe_id": "PROBE-ISO-B",
+      "site_id": "site-iso-b",
+      "reef_zone": "reef-iso",
+      "timestamp": "2026-11-20T02:50:00Z",
+      "current_speed_knots": 0.72,
+      "confidence": 0.96,
+      "quality": "good"
+    },
+    {
+      "observation_id": "PROBE-ISO-B-0018",
+      "probe_id": "PROBE-ISO-B",
+      "site_id": "site-iso-b",
+      "reef_zone": "reef-iso",
+      "timestamp": "2026-11-20T03:00:00Z",
+      "current_speed_knots": 0.7,
+      "confidence": 0.96,
+      "quality": "good"
+    },
+    {
+      "observation_id": "PROBE-ISO-B-0019",
+      "probe_id": "PROBE-ISO-B",
+      "site_id": "site-iso-b",
+      "reef_zone": "reef-iso",
+      "timestamp": "2026-11-20T03:10:00Z",
+      "current_speed_knots": 0.71,
+      "confidence": 0.96,
+      "quality": "good"
+    },
+    {
+      "observation_id": "PROBE-ISO-B-0020",
+      "probe_id": "PROBE-ISO-B",
+      "site_id": "site-iso-b",
+      "reef_zone": "reef-iso",
+      "timestamp": "2026-11-20T03:20:00Z",
+      "current_speed_knots": 0.72,
+      "confidence": 0.96,
+      "quality": "good"
+    },
+    {
+      "observation_id": "PROBE-ISO-B-0021",
+      "probe_id": "PROBE-ISO-B",
+      "site_id": "site-iso-b",
+      "reef_zone": "reef-iso",
+      "timestamp": "2026-11-20T03:30:00Z",
+      "current_speed_knots": 0.7,
+      "confidence": 0.96,
+      "quality": "good"
+    },
+    {
+      "observation_id": "PROBE-ISO-B-0022",
+      "probe_id": "PROBE-ISO-B",
+      "site_id": "site-iso-b",
+      "reef_zone": "reef-iso",
+      "timestamp": "2026-11-20T03:40:00Z",
+      "current_speed_knots": 0.71,
+      "confidence": 0.96,
+      "quality": "good"
+    },
+    {
+      "observation_id": "PROBE-ISO-B-0023",
+      "probe_id": "PROBE-ISO-B",
+      "site_id": "site-iso-b",
+      "reef_zone": "reef-iso",
+      "timestamp": "2026-11-20T03:50:00Z",
+      "current_speed_knots": 0.72,
+      "confidence": 0.96,
+      "quality": "good"
+    },
+    {
+      "observation_id": "PROBE-ISO-B-0024",
+      "probe_id": "PROBE-ISO-B",
+      "site_id": "site-iso-b",
+      "reef_zone": "reef-iso",
+      "timestamp": "2026-11-20T04:00:00Z",
+      "current_speed_knots": 0.7,
+      "confidence": 0.96,
+      "quality": "good"
+    },
+    {
+      "observation_id": "PROBE-ISO-B-0025",
+      "probe_id": "PROBE-ISO-B",
+      "site_id": "site-iso-b",
+      "reef_zone": "reef-iso",
+      "timestamp": "2026-11-20T04:10:00Z",
+      "current_speed_knots": 0.71,
+      "confidence": 0.96,
+      "quality": "good"
+    },
+    {
+      "observation_id": "PROBE-ISO-B-0026",
+      "probe_id": "PROBE-ISO-B",
+      "site_id": "site-iso-b",
+      "reef_zone": "reef-iso",
+      "timestamp": "2026-11-20T04:20:00Z",
+      "current_speed_knots": 0.72,
+      "confidence": 0.96,
+      "quality": "good"
+    },
+    {
+      "observation_id": "PROBE-ISO-B-0027",
+      "probe_id": "PROBE-ISO-B",
+      "site_id": "site-iso-b",
+      "reef_zone": "reef-iso",
+      "timestamp": "2026-11-20T04:30:00Z",
+      "current_speed_knots": 0.7,
+      "confidence": 0.96,
+      "quality": "good"
+    },
+    {
+      "observation_id": "PROBE-ISO-B-0028",
+      "probe_id": "PROBE-ISO-B",
+      "site_id": "site-iso-b",
+      "reef_zone": "reef-iso",
+      "timestamp": "2026-11-20T04:40:00Z",
+      "current_speed_knots": 0.71,
+      "confidence": 0.96,
+      "quality": "good"
+    },
+    {
+      "observation_id": "PROBE-ISO-B-0029",
+      "probe_id": "PROBE-ISO-B",
+      "site_id": "site-iso-b",
+      "reef_zone": "reef-iso",
+      "timestamp": "2026-11-20T04:50:00Z",
+      "current_speed_knots": 0.72,
+      "confidence": 0.96,
+      "quality": "good"
+    },
+    {
+      "observation_id": "PROBE-ISO-C-0000",
+      "probe_id": "PROBE-ISO-C",
+      "site_id": "site-iso-c",
+      "reef_zone": "reef-iso",
+      "timestamp": "2026-11-20T00:00:00Z",
+      "current_speed_knots": 1.1,
+      "confidence": 0.9,
+      "quality": "good"
+    },
+    {
+      "observation_id": "PROBE-ISO-C-0001",
+      "probe_id": "PROBE-ISO-C",
+      "site_id": "site-iso-c",
+      "reef_zone": "reef-iso",
+      "timestamp": "2026-11-20T00:10:00Z",
+      "current_speed_knots": 1.14,
+      "confidence": 0.9,
+      "quality": "good"
+    },
+    {
+      "observation_id": "PROBE-ISO-C-0002",
+      "probe_id": "PROBE-ISO-C",
+      "site_id": "site-iso-c",
+      "reef_zone": "reef-iso",
+      "timestamp": "2026-11-20T00:20:00Z",
+      "current_speed_knots": 1.18,
+      "confidence": 0.9,
+      "quality": "good"
+    },
+    {
+      "observation_id": "PROBE-ISO-C-0003",
+      "probe_id": "PROBE-ISO-C",
+      "site_id": "site-iso-c",
+      "reef_zone": "reef-iso",
+      "timestamp": "2026-11-20T00:30:00Z",
+      "current_speed_knots": 1.12,
+      "confidence": 0.9,
+      "quality": "good"
+    },
+    {
+      "observation_id": "PROBE-ISO-C-0004",
+      "probe_id": "PROBE-ISO-C",
+      "site_id": "site-iso-c",
+      "reef_zone": "reef-iso",
+      "timestamp": "2026-11-20T00:40:00Z",
+      "current_speed_knots": 1.16,
+      "confidence": 0.9,
+      "quality": "good"
+    },
+    {
+      "observation_id": "PROBE-ISO-C-0005",
+      "probe_id": "PROBE-ISO-C",
+      "site_id": "site-iso-c",
+      "reef_zone": "reef-iso",
+      "timestamp": "2026-11-20T00:50:00Z",
+      "current_speed_knots": 1.1,
+      "confidence": 0.9,
+      "quality": "good"
+    },
+    {
+      "observation_id": "PROBE-ISO-C-0006",
+      "probe_id": "PROBE-ISO-C",
+      "site_id": "site-iso-c",
+      "reef_zone": "reef-iso",
+      "timestamp": "2026-11-20T01:00:00Z",
+      "current_speed_knots": 1.14,
+      "confidence": 0.9,
+      "quality": "good"
+    },
+    {
+      "observation_id": "PROBE-ISO-C-0007",
+      "probe_id": "PROBE-ISO-C",
+      "site_id": "site-iso-c",
+      "reef_zone": "reef-iso",
+      "timestamp": "2026-11-20T01:10:00Z",
+      "current_speed_knots": 1.18,
+      "confidence": 0.9,
+      "quality": "good"
+    },
+    {
+      "observation_id": "PROBE-ISO-C-0008",
+      "probe_id": "PROBE-ISO-C",
+      "site_id": "site-iso-c",
+      "reef_zone": "reef-iso",
+      "timestamp": "2026-11-20T01:20:00Z",
+      "current_speed_knots": 1.12,
+      "confidence": 0.9,
+      "quality": "good"
+    },
+    {
+      "observation_id": "PROBE-ISO-C-0009",
+      "probe_id": "PROBE-ISO-C",
+      "site_id": "site-iso-c",
+      "reef_zone": "reef-iso",
+      "timestamp": "2026-11-20T01:30:00Z",
+      "current_speed_knots": 1.16,
+      "confidence": 0.9,
+      "quality": "good"
+    },
+    {
+      "observation_id": "PROBE-ISO-C-0010",
+      "probe_id": "PROBE-ISO-C",
+      "site_id": "site-iso-c",
+      "reef_zone": "reef-iso",
+      "timestamp": "2026-11-20T01:40:00Z",
+      "current_speed_knots": 1.1,
+      "confidence": 0.9,
+      "quality": "good"
+    },
+    {
+      "observation_id": "PROBE-ISO-C-0011",
+      "probe_id": "PROBE-ISO-C",
+      "site_id": "site-iso-c",
+      "reef_zone": "reef-iso",
+      "timestamp": "2026-11-20T01:50:00Z",
+      "current_speed_knots": 1.14,
+      "confidence": 0.9,
+      "quality": "good"
+    },
+    {
+      "observation_id": "PROBE-ISO-C-0012",
+      "probe_id": "PROBE-ISO-C",
+      "site_id": "site-iso-c",
+      "reef_zone": "reef-iso",
+      "timestamp": "2026-11-20T02:00:00Z",
+      "current_speed_knots": 1.18,
+      "confidence": 0.9,
+      "quality": "good"
+    },
+    {
+      "observation_id": "PROBE-ISO-C-0013",
+      "probe_id": "PROBE-ISO-C",
+      "site_id": "site-iso-c",
+      "reef_zone": "reef-iso",
+      "timestamp": "2026-11-20T02:10:00Z",
+      "current_speed_knots": 1.12,
+      "confidence": 0.9,
+      "quality": "good"
+    },
+    {
+      "observation_id": "PROBE-ISO-C-0014",
+      "probe_id": "PROBE-ISO-C",
+      "site_id": "site-iso-c",
+      "reef_zone": "reef-iso",
+      "timestamp": "2026-11-20T02:20:00Z",
+      "current_speed_knots": 1.16,
+      "confidence": 0.9,
+      "quality": "good"
+    },
+    {
+      "observation_id": "PROBE-ISO-C-0015",
+      "probe_id": "PROBE-ISO-C",
+      "site_id": "site-iso-c",
+      "reef_zone": "reef-iso",
+      "timestamp": "2026-11-20T02:30:00Z",
+      "current_speed_knots": 1.1,
+      "confidence": 0.9,
+      "quality": "good"
+    },
+    {
+      "observation_id": "PROBE-ISO-C-0016",
+      "probe_id": "PROBE-ISO-C",
+      "site_id": "site-iso-c",
+      "reef_zone": "reef-iso",
+      "timestamp": "2026-11-20T02:40:00Z",
+      "current_speed_knots": 1.14,
+      "confidence": 0.9,
+      "quality": "good"
+    },
+    {
+      "observation_id": "PROBE-ISO-C-0017",
+      "probe_id": "PROBE-ISO-C",
+      "site_id": "site-iso-c",
+      "reef_zone": "reef-iso",
+      "timestamp": "2026-11-20T02:50:00Z",
+      "current_speed_knots": 1.18,
+      "confidence": 0.9,
+      "quality": "good"
+    },
+    {
+      "observation_id": "PROBE-ISO-C-0018",
+      "probe_id": "PROBE-ISO-C",
+      "site_id": "site-iso-c",
+      "reef_zone": "reef-iso",
+      "timestamp": "2026-11-20T03:00:00Z",
+      "current_speed_knots": 1.12,
+      "confidence": 0.9,
+      "quality": "good"
+    },
+    {
+      "observation_id": "PROBE-ISO-C-0019",
+      "probe_id": "PROBE-ISO-C",
+      "site_id": "site-iso-c",
+      "reef_zone": "reef-iso",
+      "timestamp": "2026-11-20T03:10:00Z",
+      "current_speed_knots": 1.16,
+      "confidence": 0.9,
+      "quality": "good"
+    },
+    {
+      "observation_id": "PROBE-ISO-C-0020",
+      "probe_id": "PROBE-ISO-C",
+      "site_id": "site-iso-c",
+      "reef_zone": "reef-iso",
+      "timestamp": "2026-11-20T03:20:00Z",
+      "current_speed_knots": 1.1,
+      "confidence": 0.9,
+      "quality": "good"
+    },
+    {
+      "observation_id": "PROBE-ISO-C-0021",
+      "probe_id": "PROBE-ISO-C",
+      "site_id": "site-iso-c",
+      "reef_zone": "reef-iso",
+      "timestamp": "2026-11-20T03:30:00Z",
+      "current_speed_knots": 1.14,
+      "confidence": 0.9,
+      "quality": "good"
+    },
+    {
+      "observation_id": "PROBE-ISO-C-0022",
+      "probe_id": "PROBE-ISO-C",
+      "site_id": "site-iso-c",
+      "reef_zone": "reef-iso",
+      "timestamp": "2026-11-20T03:40:00Z",
+      "current_speed_knots": 1.18,
+      "confidence": 0.9,
+      "quality": "good"
+    },
+    {
+      "observation_id": "PROBE-ISO-C-0023",
+      "probe_id": "PROBE-ISO-C",
+      "site_id": "site-iso-c",
+      "reef_zone": "reef-iso",
+      "timestamp": "2026-11-20T03:50:00Z",
+      "current_speed_knots": 1.12,
+      "confidence": 0.9,
+      "quality": "good"
+    },
+    {
+      "observation_id": "PROBE-ISO-C-0024",
+      "probe_id": "PROBE-ISO-C",
+      "site_id": "site-iso-c",
+      "reef_zone": "reef-iso",
+      "timestamp": "2026-11-20T04:00:00Z",
+      "current_speed_knots": 1.16,
+      "confidence": 0.9,
+      "quality": "good"
+    },
+    {
+      "observation_id": "PROBE-ISO-C-0025",
+      "probe_id": "PROBE-ISO-C",
+      "site_id": "site-iso-c",
+      "reef_zone": "reef-iso",
+      "timestamp": "2026-11-20T04:10:00Z",
+      "current_speed_knots": 1.1,
+      "confidence": 0.9,
+      "quality": "good"
+    },
+    {
+      "observation_id": "PROBE-ISO-C-0026",
+      "probe_id": "PROBE-ISO-C",
+      "site_id": "site-iso-c",
+      "reef_zone": "reef-iso",
+      "timestamp": "2026-11-20T04:20:00Z",
+      "current_speed_knots": 1.14,
+      "confidence": 0.9,
+      "quality": "good"
+    },
+    {
+      "observation_id": "PROBE-ISO-C-0027",
+      "probe_id": "PROBE-ISO-C",
+      "site_id": "site-iso-c",
+      "reef_zone": "reef-iso",
+      "timestamp": "2026-11-20T04:30:00Z",
+      "current_speed_knots": 1.18,
+      "confidence": 0.9,
+      "quality": "good"
+    },
+    {
+      "observation_id": "PROBE-ISO-C-0028",
+      "probe_id": "PROBE-ISO-C",
+      "site_id": "site-iso-c",
+      "reef_zone": "reef-iso",
+      "timestamp": "2026-11-20T04:40:00Z",
+      "current_speed_knots": 1.12,
+      "confidence": 0.9,
+      "quality": "good"
+    },
+    {
+      "observation_id": "PROBE-ISO-C-0029",
+      "probe_id": "PROBE-ISO-C",
+      "site_id": "site-iso-c",
+      "reef_zone": "reef-iso",
+      "timestamp": "2026-11-20T04:50:00Z",
+      "current_speed_knots": 1.16,
+      "confidence": 0.9,
+      "quality": "good"
+    }
+  ]
+}

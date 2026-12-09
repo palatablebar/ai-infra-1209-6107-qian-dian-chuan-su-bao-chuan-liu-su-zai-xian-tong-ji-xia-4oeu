@@ -1,5 +1,6 @@
 """Liveaboard diving charter ranking and reef-diversity reranking package."""
 
+from diving_charter_rank.buoy_current_guard import BuoyCurrentGuardService
 from diving_charter_rank.charter_feature_norm import CharterFeatureNormService
 from diving_charter_rank.dive_fine_scorer import DiveFineScorerService
 from diving_charter_rank.diver_pref_parser import DiverPrefParserService
@@ -17,6 +18,7 @@ __all__ = [
     "DiveFineScorerService",
     "ReefDiversityMmrService",
     "TideUrgencyGuardService",
+    "BuoyCurrentGuardService",
     "SeasonPolicyStoreService",
     "VoyageRankReceiptService",
 ]

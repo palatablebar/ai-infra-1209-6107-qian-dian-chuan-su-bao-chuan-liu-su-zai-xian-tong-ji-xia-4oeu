@@ -2,7 +2,7 @@
 
 ## 1. 设计目标与依赖拓扑
 
-`diving_charter_rank` 采用严格有向无环依赖（DAG）拆分 7 个独立业务子包，跨子包调用仅通过各子包的 `__init__.py`、`contracts.py` 或 `service.py` 暴露的公开类型与门面完成，禁止直接引用其他子包的内部算法实现文件。
+`diving_charter_rank` 采用严格有向无环依赖（DAG）拆分 8 个独立业务子包，跨子包调用仅通过各子包的 `__init__.py`、`contracts.py` 或 `service.py` 暴露的公开类型与门面完成，禁止直接引用其他子包的内部算法实现文件。
 
 ```text
 season_policy_store (SQLite WAL 策略版本源 + policy_hash 失效广播)
@@ -16,8 +16,13 @@ season_policy_store (SQLite WAL 策略版本源 + policy_hash 失效广播)
        ├──► tide_urgency_guard (封海半开区间拦截 + 余位成行 + 潮汐加权)
        │          │
        │          ▼
-       └──► voyage_rank_receipt (终排凭证组装、结果缓存与原子 JSON 落盘)
+       ├──► buoy_current_guard (浮标实测流速单趟回放 + 可信度预警 + 有界评分修正)
+       │          │
+       │          ▼
+       └──► voyage_rank_receipt (终排凭证组装、浮标依据、结果缓存与原子 JSON 落盘)
 ```
+
+`buoy_current_guard` 不反向依赖排船管线：它只产出 `BuoyReplayResult` 与 `BuoyCorrection`；由组合根 `server.CharterRankApp` 在潮汐加权之后、MMR 重排之前把修正系数施加到候选分数上，并把报告与逐船修正审计交给凭证模块。
 
 共享持久化基础设施 `core/charter_wal_db.py` 负责 SQLite WAL 建表、`BEGIN IMMEDIATE` 事务封装、只读目录自动回退至临时目录以及原子文件写入工具，不承载具体排序业务逻辑。
 
@@ -48,3 +53,13 @@ season_policy_store (SQLite WAL 策略版本源 + policy_hash 失效广播)
 ### 2.6 乐观锁版本控制与跨模块缓存失效（`season_policy_store` + `voyage_rank_receipt`）
 
 `season_policy_store` 在 SQLite WAL 模式下使用 `BEGIN IMMEDIATE` 校验 `expected_version == active_version`，版本号过期立即回滚并抛出 `OptimisticLockError`。发布或回滚成功后生成新 `policy_hash` 并广播失效事件至 `dive_fine_scorer`、`reef_diversity_mmr` 与 `tide_urgency_guard` 三个下游模块，同时 `voyage_rank_receipt` 的终排凭证缓存也以 `policy_hash` 为键自动隔离，并通过临时文件加 `os.replace` 原子落盘 JSON 凭证。
+
+### 2.7 浮标实测流速回放、可信度预警与探头隔离（`buoy_current_guard`）
+
+浮标子包是无外部依赖的单趟流式回放核，解决“用实测流速修正排船评分”以及预警时机的两难：报警过早会让船宿空等，过度要求多次确认又会错过暗流初起。
+
+- **按潜点/探头隔离的增量状态**：每条观测按 `site_id`（缺失回退 `probe_id`）路由到独立 `_SiteState`，维护计数、求和/平方和（终局算均值与有限标准差）、快/慢两条 EWMA、证据分与可信度确认质量、故障连串与卡死游程。状态对象之间互不引用，因此一只探头故障（连续坏值 ≥ `fault_invalid_streak`、显式 `status=fault/broken/...`、或 ≥ `stuck_min_readings` 条完全相同读数）只会把自身置为 `probe_fault` 并把修正系数钉在中性 `1.0`，同礁区其他潜点的状态演进与输出逐位不变；礁区汇总只是对健康潜点做只读的可信度加权，不回写状态。
+- **可信度驱动的序贯预警**：流速先按记录单位归一到节，再计算绝对强度 `level=(fast-comfortable)/(full-comfortable)` 与起涨强度 `rise=clamp((v-slow)/surge_delta)`。暗流预警证据只由**起涨**贡献（避免稳态潮汐振荡误报）：`evidence += confidence * max(0, rise-deadband)`，平静读数按固定衰减回退；预警需同时满足 `evidence ≥ warn_threshold` 与可信度加权确认质量 `Σconfidence ≥ min_confident_confirmations` 且样本数达标。高可信强上升两三条读数即可越阈（早预警），低可信流每条贡献被可信度缩放、需要数倍确认；单条高可信（≥0.6）且 ≥ `critical_speed_knots`（默认 2.8kt）的极端读数直接发 `CURRENT_CRITICAL_WARNING`，低可信尖峰被临界可信度门挡住。首次越阈时固化触发快照（序号、时间、实测/稳健/基线流速、标准差、可信度、证据分与人类可读依据串），并保留有界证据环。
+- **有界且有限的评分修正**：修正系数以稳健 EWMA 流速为输入，在 `[comfortable, full]` 节区间线性施加最多 `max_score_penalty` 的惩罚与小幅平静奖励，原始形状硬钳到 `[correction_floor, correction_ceiling]`（默认 `[0.80, 1.06]`），再按评估可信度向 `1.0` 混合（低可信数据几乎不改动评分），最后对 `tide_weighted_score` 相乘并重新钳到排船管线的 `[0, 1.5]` 域。所有分母带地板、所有输出经 `math.isfinite` 与钳制，常值/近零流不会除零或产生 `NaN/Inf`。
+- **整批/分批等价与内存边界**：整批 `replay_observations` 与分批 `replay_in_chunks` 共用同一个 `BuoyReplayEngine` 与同一融合驱动 `_drive_fast`，分块仅把有序日志切片后多次调用 `feed_many`，逐记录更新序列完全相同，故序列化报告（含系数、预警序号、依据）一致；`compare_batch_and_chunks` 提供显式比对。热路径只保留 O(潜点数 + 有界证据环) 状态，不缓存整段观测结果，万条回放的 Python 跟踪峰值内存远低于同批排船链路。
+- **回执与缓存联动**：`CharterRankApp.rank_charters` 在潮汐守卫之后调用 `BuoyCurrentGuardService.replay` 与 `correct_candidates`，把修正后的分数送入 MMR；回执新增 `buoy_current` 报告段（`warning`/`alert_level`/`warning_code`/`basis`/`sites`/`probe_faults`）与逐船浮标审计字段，并把报告摘要纳入回执缓存指纹，浮标输入变化不会命中旧凭证。HTTP 暴露 `POST /api/buoy/replay`，CLI 提供 `buoy-replay`、`bench`、`fault-replay`/`fuzz` 与 `rank-charters --buoy-file`。

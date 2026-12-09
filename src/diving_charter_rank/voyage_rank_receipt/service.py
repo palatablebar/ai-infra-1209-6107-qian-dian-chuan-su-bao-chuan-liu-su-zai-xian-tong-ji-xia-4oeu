@@ -51,6 +51,9 @@ class VoyageRankReceiptService:
         request_fingerprint: str | None = None,
         extra_fallback_notes: list[str] | None = None,
         use_cache: bool = True,
+        buoy_report: dict[str, Any] | None = None,
+        buoy_adjustments: dict[str, dict[str, Any]] | None = None,
+        extra_fingerprint: Any = None,
     ) -> VoyageRankReceipt:
         """Issue or retrieve a policy-bound VoyageRankReceipt and persist it atomically."""
         self._sync_policy_hash(policy.policy_hash)
@@ -62,6 +65,7 @@ class VoyageRankReceiptService:
                 "top_k": diversity_result.top_k,
                 "slots": [s.candidate.charter_id for s in diversity_result.slots],
                 "blocked": [b.charter_id for b in tide_result.blocked_voyages],
+                "buoy": extra_fingerprint,
             },
             length=16,
         )
@@ -88,6 +92,7 @@ class VoyageRankReceiptService:
                 receipt_path=cached.receipt_path,
                 created_at=cached.created_at,
                 cache_hit=True,
+                buoy_current=cached.buoy_current,
             )
 
         self._cache_misses += 1
@@ -100,6 +105,8 @@ class VoyageRankReceiptService:
             receipt_dir=self._receipt_dir,
             db=self._db,
             extra_fallback_notes=extra_fallback_notes,
+            buoy_report=buoy_report,
+            buoy_adjustments=buoy_adjustments,
         )
         if use_cache:
             self._cache[cache_key] = receipt

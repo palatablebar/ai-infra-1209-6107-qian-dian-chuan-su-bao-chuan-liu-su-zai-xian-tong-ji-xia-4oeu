@@ -77,10 +77,13 @@ def assemble_voyage_receipt(
     receipt_dir: str | Path,
     db: CharterWalDatabase,
     extra_fallback_notes: list[str] | None = None,
+    buoy_report: dict[str, Any] | None = None,
+    buoy_adjustments: dict[str, dict[str, Any]] | None = None,
 ) -> VoyageRankReceipt:
     """Assemble final ranking receipt, write atomic JSON, and persist summary into SQLite WAL."""
     tide_by_id = {v.candidate.charter_id: v for v in tide_result.approved_voyages}
     fine_by_id = {c.charter_id: c for c in fine_result.scored_candidates}
+    buoy_by_id = buoy_adjustments or {}
 
     ranked: list[FinalRankedVoyage] = []
     for slot in diversity_result.slots:
@@ -88,6 +91,7 @@ def assemble_voyage_receipt(
         tide_info = tide_by_id.get(cid)
         fine_info = fine_by_id.get(cid)
         base_cal = fine_info.calibrated_score if fine_info is not None else slot.candidate.calibrated_score
+        buoy_info = buoy_by_id.get(cid) or {}
         ranked.append(
             FinalRankedVoyage(
                 rank=slot.slot_index,
@@ -107,6 +111,16 @@ def assemble_voyage_receipt(
                 tide_weighted_score=tide_info.final_tide_score if tide_info else slot.candidate.calibrated_score,
                 mmr_score=slot.mmr_score,
                 spillover_filled=slot.spillover_filled,
+                buoy_site_id=buoy_info.get("site_id") or None,
+                buoy_probe_id=buoy_info.get("probe_id") or None,
+                buoy_measured_knots=buoy_info.get("measured_knots"),
+                buoy_confidence=buoy_info.get("confidence"),
+                buoy_factor=buoy_info.get("factor"),
+                buoy_corrected_score=buoy_info.get("buoy_corrected_score")
+                if buoy_info.get("buoy_corrected_score") is not None
+                else buoy_info.get("corrected_score"),
+                buoy_warning=bool(buoy_info.get("warning", False)),
+                buoy_warning_code=buoy_info.get("warning_code"),
             )
         )
 
@@ -178,6 +192,7 @@ def assemble_voyage_receipt(
         "quota_allocation": diversity_result.quota_allocation.to_dict(),
         "conflict_decisions": [c.to_dict() for c in profile.conflicts],
         "created_at": created_at,
+        "buoy_current": buoy_report,
     }
     written_path, write_degraded, write_reason = atomic_write_json(target_file, draft_payload)
     if write_degraded and write_reason:
@@ -203,6 +218,7 @@ def assemble_voyage_receipt(
         receipt_path=str(written_path),
         created_at=created_at,
         cache_hit=False,
+        buoy_current=buoy_report,
     )
 
     db.save_receipt_record(

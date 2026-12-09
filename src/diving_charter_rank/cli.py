@@ -10,17 +10,36 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
+from diving_charter_rank.buoy_current_guard import (
+    BuoyCurrentConfig,
+    run_benchmark,
+    run_fault_replay,
+    run_fuzz,
+)
 from diving_charter_rank.core.charter_wal_db import CharterStorageError, OptimisticLockError
 from diving_charter_rank.server import DEFAULT_POLICY_FILE, PROJECT_ROOT, create_app
 
 DEFAULT_CANDIDATES_FILE = PROJECT_ROOT / "sample_data" / "charter_candidates.json"
 DEFAULT_DIRTY_FILE = PROJECT_ROOT / "sample_data" / "dirty_voyage_requests.json"
 DEFAULT_SEASON_UPDATE_FILE = PROJECT_ROOT / "sample_data" / "season_policies.json"
+DEFAULT_BUOY_FILE = PROJECT_ROOT / "sample_data" / "buoy_observations.json"
 
 
 def _load_json_file(path: str | Path) -> dict[str, Any]:
     file_path = Path(path)
     return json.loads(file_path.read_text(encoding="utf-8"))
+
+
+def _load_buoy_observations(path: str | Path) -> list[dict[str, Any]]:
+    payload = _load_json_file(path)
+    if isinstance(payload, list):
+        return payload
+    if isinstance(payload, dict):
+        for key in ("buoy_observations", "observations", "readings", "records", "items"):
+            value = payload.get(key)
+            if isinstance(value, list):
+                return value
+    raise ValueError(f"Buoy file {path} must contain a list of readings or an 'observations' bundle.")
 
 
 def _print_json(payload: dict[str, Any]) -> None:
@@ -98,10 +117,56 @@ def run_degraded(top_k: int = 4) -> dict[str, Any]:
     }
 
 
+def run_buoy_replay(
+    observations_path: str | Path | None = None,
+    config_path: str | Path | None = None,
+    chunk_size: int = 64,
+    count: int = 0,
+) -> dict[str, Any]:
+    """Replay a buoy observation log (or a generated synthetic log) and return the report."""
+    if observations_path is not None:
+        observations = _load_buoy_observations(observations_path)
+    else:
+        from diving_charter_rank.buoy_current_guard import generate_buoy_dataset
+
+        observations = generate_buoy_dataset(count or 10_000)
+    config = BuoyCurrentConfig.coerce(_load_json_file(config_path) if config_path else None)
+    from diving_charter_rank.buoy_current_guard import BuoyCurrentGuardService
+
+    service = BuoyCurrentGuardService(config)
+    result = service.replay(observations, config)
+    payload = result.to_dict()
+    if chunk_size and chunk_size > 0:
+        verification = service.verify_chunk_equivalence(observations, chunk_size=chunk_size, config=config)
+        payload["chunk_verification"] = {
+            "consistent": verification["consistent"],
+            "chunk_size": verification["chunk_size"],
+            "batch_warning": verification["batch_warning"],
+            "chunk_warning": verification["chunk_warning"],
+            "batch_site_factors": verification["batch_site_factors"],
+            "chunk_site_factors": verification["chunk_site_factors"],
+        }
+        payload["chunk_consistent"] = verification["consistent"]
+    payload["input_source"] = str(observations_path) if observations_path else f"generated:{count or 10_000}"
+    return payload
+
+
+def run_bench_cli(count: int = 10_000) -> dict[str, Any]:
+    return run_benchmark(observation_count=count)
+
+
+def run_fault_replay_cli(include_perf: bool = True) -> dict[str, Any]:
+    return run_fault_replay(include_perf=include_perf)
+
+
+def run_fuzz_cli(iterations: int = 200) -> dict[str, Any]:
+    return run_fuzz(iterations=iterations)
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="diving-charter-rank",
-        description="Liveaboard diving charter fine ranking, MMR diversity, and tide urgency CLI.",
+        description="Liveaboard diving charter fine ranking, MMR diversity, tide urgency, and buoy current guard CLI.",
     )
     parser.add_argument(
         "--db-path",
@@ -131,6 +196,33 @@ def build_parser() -> argparse.ArgumentParser:
     p_rank.add_argument("--candidates", default=str(DEFAULT_CANDIDATES_FILE))
     p_rank.add_argument("--top-k", type=int, default=6)
     p_rank.add_argument("--now-iso", default=None)
+    p_rank.add_argument(
+        "--buoy-file",
+        default=None,
+        help="Optional buoy observation JSON (list or {observations:[...]} bundle) for measured-current correction.",
+    )
+    p_rank.add_argument("--buoy-config", default=None, help="Optional buoy correction/warning threshold JSON.")
+
+    p_buoy = sub.add_parser(
+        "buoy-replay",
+        aliases=["replay-buoy", "buoy"],
+        help="Replay buoy current readings and emit confidence-gated warning + score correction report.",
+    )
+    p_buoy.add_argument("--observations", default=None, help="Buoy observation JSON path (list or bundle).")
+    p_buoy.add_argument("--config", default=None, help="Optional BuoyCurrentConfig JSON overrides.")
+    p_buoy.add_argument("--chunk-size", type=int, default=64, help="Chunk size for batch/chunk equivalence check (0 disables).")
+    p_buoy.add_argument("--count", type=int, default=0, help="Generate N synthetic observations when no file is given.")
+
+    p_bench = sub.add_parser("bench", help="Benchmark 10k buoy replay against the current same-batch charter ranking.")
+    p_bench.add_argument("--count", type=int, default=10_000)
+
+    p_fault = sub.add_parser(
+        "fault-replay",
+        aliases=["fuzz"],
+        help="Adversarial fault isolation, finiteness, chunk-equivalence, and confidence-timing checks.",
+    )
+    p_fault.add_argument("--with-perf", action="store_true", help="Also run the 10k vs rank 70%% budget scenario.")
+    p_fault.add_argument("--fuzz-iterations", type=int, default=0, help="Also run N randomized fuzz iterations.")
 
     p_pub = sub.add_parser("publish-season", help="Publish a new seasonal closure & diversity policy.")
     p_pub.add_argument("--policy-file", required=True)
@@ -163,6 +255,29 @@ def main(argv: list[str] | None = None) -> int:
             _print_json(result)
             return 0
 
+        if args.command in ("buoy-replay", "replay-buoy", "buoy"):
+            result = run_buoy_replay(
+                observations_path=args.observations,
+                config_path=args.config,
+                chunk_size=args.chunk_size,
+                count=args.count,
+            )
+            _print_json(result)
+            return 0 if result.get("chunk_consistent", True) else 4
+
+        if args.command == "bench":
+            result = run_bench_cli(count=args.count)
+            _print_json(result)
+            return 0 if result.get("passes_time_budget") else 5
+
+        if args.command in ("fault-replay", "fuzz"):
+            result = run_fault_replay_cli(include_perf=args.with_perf)
+            if args.fuzz_iterations > 0:
+                result["fuzz"] = run_fuzz(iterations=args.fuzz_iterations)
+                result["all_passed"] = bool(result["all_passed"] and result["fuzz"]["passed"])
+            _print_json(result)
+            return 0 if result.get("all_passed") else 3
+
         app = create_app(
             db_path=args.db_path,
             receipt_dir=args.receipt_dir,
@@ -174,10 +289,18 @@ def main(argv: list[str] | None = None) -> int:
             request_obj = dict(bundle["request"])
             if args.now_iso:
                 request_obj["now_iso"] = args.now_iso
+            buoy_observations = None
+            buoy_config = None
+            if args.buoy_file:
+                buoy_observations = _load_buoy_observations(args.buoy_file)
+            if args.buoy_config:
+                buoy_config = _load_json_file(args.buoy_config)
             result = app.rank_charters(
                 raw_request=request_obj,
                 raw_candidates=bundle["candidates"],
                 top_k=args.top_k,
+                buoy_observations=buoy_observations,
+                buoy_config=buoy_config,
             )
             _print_json(result)
             return 0

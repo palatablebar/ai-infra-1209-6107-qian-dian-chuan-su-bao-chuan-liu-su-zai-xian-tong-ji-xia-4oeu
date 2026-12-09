@@ -27,6 +27,14 @@ class FinalRankedVoyage:
     tide_weighted_score: float
     mmr_score: float
     spillover_filled: bool
+    buoy_site_id: str | None = None
+    buoy_probe_id: str | None = None
+    buoy_measured_knots: float | None = None
+    buoy_confidence: float | None = None
+    buoy_factor: float | None = None
+    buoy_corrected_score: float | None = None
+    buoy_warning: bool = False
+    buoy_warning_code: str | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -47,6 +55,20 @@ class FinalRankedVoyage:
             "tide_weighted_score": round(self.tide_weighted_score, 6),
             "mmr_score": round(self.mmr_score, 6),
             "spillover_filled": self.spillover_filled,
+            "buoy_site_id": self.buoy_site_id,
+            "buoy_probe_id": self.buoy_probe_id,
+            "buoy_measured_knots": (
+                None if self.buoy_measured_knots is None else round(self.buoy_measured_knots, 6)
+            ),
+            "buoy_confidence": (
+                None if self.buoy_confidence is None else round(self.buoy_confidence, 6)
+            ),
+            "buoy_factor": None if self.buoy_factor is None else round(self.buoy_factor, 6),
+            "buoy_corrected_score": (
+                None if self.buoy_corrected_score is None else round(self.buoy_corrected_score, 6)
+            ),
+            "buoy_warning": self.buoy_warning,
+            "buoy_warning_code": self.buoy_warning_code,
         }
 
 
@@ -90,6 +112,7 @@ class VoyageRankReceipt:
     receipt_path: str
     created_at: str
     cache_hit: bool = False
+    buoy_current: dict[str, Any] | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -113,4 +136,5 @@ class VoyageRankReceipt:
             "receipt_path": self.receipt_path,
             "created_at": self.created_at,
             "cache_hit": self.cache_hit,
+            "buoy_current": self.buoy_current,
         }
